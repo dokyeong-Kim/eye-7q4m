@@ -150,24 +150,6 @@ figure svg{width:100%;height:auto;display:block;overflow:visible}
 svg text{font-family:inherit}
 .foot{margin-top:28px;color:var(--ink-4);font-size:12px;line-height:1.6}
 @media (prefers-reduced-motion:no-preference){.row{transition:border-color .15s}.row:hover{border-color:var(--line-2)}}
-/* 셋업 구매 현황 */
-.sets .types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12.5px}
-.sets .types span{background:var(--bg-2);border-radius:999px;padding:4px 10px;color:var(--ink-2)}
-.sets .types b{color:var(--ink);margin-left:3px}
-.set-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
-.set-tbl th{font-weight:500;color:var(--ink-3);font-size:12.5px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
-.set-tbl th:nth-child(-n+2){text-align:left}
-.set-tbl td{padding:5px 8px;border-top:1px solid var(--line);text-align:right}
-.set-tbl td:nth-child(-n+2){text-align:left}
-.set-tbl td.no{color:var(--ink-3);font-size:12px;width:22px}
-.set-tbl .nm{display:flex;align-items:center;gap:8px;min-width:0}
-.set-tbl .nm img,.set-tbl .nm .ph{width:30px;height:36px;border-radius:6px;background:var(--bg-3);object-fit:contain;flex:none}
-.set-tbl .nm span{color:var(--ink-3)}
-.set-tbl td.t{font-weight:700}
-.set-tbl td.z{color:var(--ink-4)}
-.set-tbl tfoot td{font-weight:700;border-top:2px solid var(--line)}
-.set-wrap{max-height:460px;overflow-y:auto;max-width:760px}
-.set-tbl th:nth-child(n+3),.set-tbl td:nth-child(n+3){width:86px}
 /* daily rank (최근 7일 일별 순위) */
 .rank{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px}
 .rank-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -180,6 +162,10 @@ svg text{font-family:inherit}
 .rank-col h3{margin:0 0 6px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .rank-col h3 .tot{color:var(--ink-3);font-size:12.5px;font-weight:500}
 .setb{font-style:normal;font-size:11px;font-weight:600;color:var(--purple,#8b5cf6);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:5px;vertical-align:1px}
+.set-share{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 0 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.set-share b{color:var(--ink);font-weight:700}
+.set-share .bar{flex:1 1 60px;max-width:120px;height:5px;border-radius:3px;background:var(--bg-3);margin-left:6px;overflow:hidden}
+.set-share .bar i{display:block;height:100%;background:var(--purple)}
 .rank-col h3 .tot b{color:var(--ink);font-weight:700;font-size:14px}
 .rank-list{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto}
 .rank-list li{display:grid;grid-template-columns:22px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}
@@ -220,15 +206,9 @@ svg text{font-family:inherit}
   <div id="sync-note"></div>
   <section class="summary" id="summary" aria-label="요약"></section>
   <section class="rank" id="rank" aria-label="최근 7일 일별 순위">
-    <div class="rank-head"><h2>최근 7일 일별 순위</h2><span class="sub">상품-컬러별 판매 수량 (사이즈 합산 · 취소 제외 · 셋업은 1세트로 따로)</span></div>
+    <div class="rank-head"><h2>최근 7일 일별 순위</h2><span class="sub">상품-컬러별 판매 수량 (사이즈 합산 · 취소 제외 · 셋업은 1세트 = 1개로 한 줄)</span></div>
     <div class="chips" id="rank-days"></div>
     <div class="rank-cols" id="rank-cols"></div>
-  </section>
-  <section class="rank sets" id="sets" aria-label="셋업 구매 현황">
-    <div class="rank-head"><h2>셋업 구매 현황</h2><span class="sub" id="sets-sub">셋업으로 구매한 수량 (1세트 = 1개 · 취소·반품 제외)</span></div>
-    <div class="chips" id="sets-per"></div>
-    <div class="types num" id="sets-types"></div>
-    <div class="set-wrap" id="sets-body"></div>
   </section>
   <div class="controls">
     <div class="chips" id="chips"></div>
@@ -520,7 +500,10 @@ svg text{font-family:inherit}
         if(!list.length) body = `<div class="rank-empty">${notYet.length ? '아직 반영 안 된 날이에요' : '주문 없음'}</div>`;
         else body = '<ol class="rank-list">' + list.map((r,k)=>`<li><span class="no num">${k+1}</span>${r.p.img ? `<img src="${r.p.img}" alt="">` : '<span class="ph"></span>'}<span class="nm" title="${esc(r.p.name)} ${esc(r.p.color)}">${r.set?'<em class="setb">셋업</em>':''}${esc(r.p.name)} <span>${esc(r.p.color)}</span></span><span class="q num">${r.q}<small>개</small></span></li>`).join('') + '</ol>';
         const warn = (list.length && notYet.length) ? `<div class="rank-empty" style="padding:6px 0 0">${notYet.join(', ')} 은 아직 반영 전</div>` : '';
-        return `<div class="rank-col"><h3>${name}<span class="tot num">${list.length}줄 · 합계 <b>${tot}</b>개</span></h3>${body}${warn}</div>`;
+        const setQ = list.filter(r=>r.set).reduce((t,r)=>t+r.q,0);
+        const setLine = (ch==='c29') ? '<div class="set-share">셋업 구분 안 됨 (이지어드민이 상의·바지로 나눠서 줌)</div>'
+          : (tot ? `<div class="set-share"><span class="setb">셋업</span><b class="num">${setQ}</b>세트 · 셋업 주문율 <b class="num">${Math.round(setQ/tot*1000)/10}%</b><span class="bar"><i style="width:${tot?setQ/tot*100:0}%"></i></span></div>` : '');
+        return `<div class="rank-col"><h3>${name}<span class="tot num">${list.length}줄 · 합계 <b>${tot}</b>개</span></h3>${setLine}${body}${warn}</div>`;
       }).join('');
     }
     document.getElementById('rank-days').addEventListener('click', e=>{ const b = e.target.closest('[data-d]'); if(!b) return; sel = b.dataset.d === 'wk' ? 'wk' : +b.dataset.d; draw(); });
@@ -528,39 +511,6 @@ svg text{font-family:inherit}
   })();
 
 
-  // ---- 셋업 구매 현황 (세트로 산 건 세트로) -------------------------------------
-  (function(){
-    const SETS = DATA.sets || [];
-    if(!SETS.length){ document.getElementById('sets').hidden = true; return; }
-    const esc = t => String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    // 셋업 데이터가 시작된 날 (처음으로 1세트라도 있는 날)
-    let first = N; for(const s of SETS) for(const ch of ['cafe24','musinsa']){ const d=s.ch[ch]||[]; const k=d.findIndex(v=>v>0); if(k>=0 && k<first) first=k; }
-    const yd = todayIdx > 0 ? todayIdx-1 : N-1;
-    const PER = [
-      ['today', '오늘 (집계중)', todayIdx>=0 ? [todayIdx] : []],
-      ['yday', '어제 '+fmtD(dates[yd]), [yd]],
-      ['d7', '최근 7일 (어제까지)', Array.from({length:7},(_,k)=>yd-6+k).filter(i=>i>=0)],
-      ['all', fmtD(dates[first]||dates[0])+' 이후 전체', Array.from({length:N-first},(_,k)=>first+k)],
-    ];
-    let sel = 'd7';
-    function draw(){
-      const idxs = PER.find(p=>p[0]===sel)[2];
-      document.getElementById('sets-per').innerHTML = PER.map(([k,l])=>`<button class="chip num" data-p="${k}" aria-pressed="${sel===k}">${l}</button>`).join('');
-      const sum = (s,ch) => { const d=s.ch[ch]||[]; let q=0; for(const i of idxs) q+=d[i]||0; return q; };
-      const rows = SETS.map(s=>({s, a:sum(s,'cafe24'), b:sum(s,'musinsa')})).map(r=>({...r, t:r.a+r.b})).filter(r=>r.t>0)
-        .sort((x,y)=>y.t-x.t || y.a-x.a || (x.s.name+x.s.color).localeCompare(y.s.name+y.s.color));
-      const types = {}; for(const r of rows){ types[r.s.name] = (types[r.s.name]||0) + r.t; }
-      const TA = rows.reduce((t,r)=>t+r.a,0), TB = rows.reduce((t,r)=>t+r.b,0);
-      document.getElementById('sets-types').innerHTML = Object.entries(types).sort((x,y)=>y[1]-x[1]).map(([n,q])=>`<span>${esc(n.replace('중량담요 ',''))}<b>${q}</b></span>`).join('');
-      const z = v => v ? `<td>${v}</td>` : '<td class="z">0</td>';
-      document.getElementById('sets-body').innerHTML = rows.length ? `<table class="set-tbl num"><thead><tr><th></th><th>셋업</th><th>자사몰</th><th>무신사</th><th>합계</th></tr></thead><tbody>`
-        + rows.map((r,k)=>`<tr><td class="no">${k+1}</td><td><div class="nm">${r.s.img?`<img src="${r.s.img}" alt="">`:'<span class="ph"></span>'}<div>${esc(r.s.name)} <span>${esc(r.s.color)}</span></div></div></td>${z(r.a)}${z(r.b)}<td class="t">${r.t}</td></tr>`).join('')
-        + `</tbody><tfoot><tr><td></td><td>합계 (${rows.length}개 컬러)</td><td>${TA}</td><td>${TB}</td><td>${TA+TB}</td></tr></tfoot></table>`
-        : '<div class="rank-empty">이 기간엔 셋업 주문 없음</div>';
-    }
-    document.getElementById('sets-per').addEventListener('click', e=>{ const b=e.target.closest('[data-p]'); if(!b) return; sel=b.dataset.p; draw(); });
-    draw();
-  })();
   // ---- 업데이트 상태 (실패한 소스 표시) -----------------------------------
   (function(){
     const S = DATA.sync || {}, src = S.sources || {};
