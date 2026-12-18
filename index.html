@@ -474,7 +474,7 @@ svg text{font-family:inherit}
     for(let i=Math.max(0,last-6); i<=last; i++) days.push(i);
     const WD = ['일','월','화','수','목','금','토'];
     const lab = i => { const d = new Date(dates[i]+'T00:00:00'); return fmtD(dates[i])+'('+WD[d.getDay()]+')' + (i===todayIdx ? ' 집계중' : ''); };
-    let sel = todayIdx > 0 ? todayIdx-1 : last;   // 기본: 어제(하루가 다 끝난 날)
+    let sel = todayIdx >= 0 ? todayIdx : last;   // 기본: 오늘(집계중) — 도땅이 2026-12-18
     const esc = t => String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     function rows(ch, idxs){
       const out = [];
