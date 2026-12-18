@@ -461,7 +461,7 @@ svg text{font-family:inherit}
   });
   document.getElementById('list').addEventListener('mouseleave', ()=>{ tip.style.display='none'; });
   const tabAll = document.getElementById('tab-all');
-  tabAll.addEventListener('mouseenter', ()=>{ const r = tabAll.getBoundingClientRect(); tip.innerHTML = '이지어드민상의 보유재고가 아닌<br>채널별 재고의 합산값입니다'; tip.style.display='block'; tip.style.left = (r.left)+'px'; tip.style.top = (r.bottom+6)+'px'; });
+  tabAll.addEventListener('mouseenter', ()=>{ const r = tabAll.getBoundingClientRect(); tip.innerHTML = '재고는 이지어드민 가용 재고 기준<br>(MFS 재고 제외)'; tip.style.display='block'; tip.style.left = (r.left)+'px'; tip.style.top = (r.bottom+6)+'px'; });
   tabAll.addEventListener('mouseleave', ()=>{ tip.style.display='none'; });
 
   // meta
