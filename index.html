@@ -193,7 +193,7 @@ svg text{font-family:inherit}
     <div class="meta num" id="meta">기준일 2026-10-19 · 주문 이력 9/1–10/19 (49일)</div>
   </div>
   <div class="tabs" role="tablist" id="tabs">
-    <button class="tab" role="tab" data-ch="all" id="tab-all" aria-selected="false" title="이지어드민상의 보유재고가 아닌 채널별 재고의 합산값입니다">전체</button>
+    <button class="tab" role="tab" data-ch="all" id="tab-all" aria-selected="false" title="재고는 이지어드민 가용 재고 기준입니다 (MFS 재고 제외)">전체</button>
     <button class="tab" role="tab" data-ch="cafe24" id="tab-cafe24" aria-selected="false">자사몰</button>
     <button class="tab" role="tab" data-ch="musinsa" id="tab-musinsa" aria-selected="false">무신사</button>
     <button class="tab" role="tab" data-ch="c29" id="tab-c29" aria-selected="false">29CM</button>
@@ -254,11 +254,13 @@ svg text{font-family:inherit}
   const NOSTOCK = DATA.noStock || {};   // 재고를 수집하지 못하는 채널 (예: 29CM) → 재고 관련 값은 '미수집'
   function seriesFor(p, ch, s){
     if(ch !== 'all'){ const v = p.ch[ch][s]; return {daily:v.daily.slice(), stock:(v.listed && !NOSTOCK[ch]) ? v.stock : null, listed:v.listed, unk:!!NOSTOCK[ch], rsv:false}; }
-    // 전체: 주문은 전 채널 합산, 재고는 수집되는 채널만 합산 (29CM 재고 미수집이면 제외). 예약발송 중인 SKU는 '예약'으로 표시
+    // 전체: 주문은 전 채널 합산, 재고는 이지어드민 가용 재고
     const vs = CHANNELS.map(c=>p.ch[c][s]).filter(Boolean);
     const daily = vs[0].daily.map((_,i)=>vs.reduce((t,v)=>t+v.daily[i],0));
-    const listed = vs.some(v=>v.listed);
-    const stock = listed ? CHANNELS.filter(c=>!NOSTOCK[c]).map(c=>p.ch[c][s]).filter(Boolean).reduce((t,v)=>t+(v.listed ? v.stock : 0),0) : null;   // 미수집 채널 재고는 합산 안 함
+    // 전체 재고 = 이지어드민 가용 재고 (도땅이 2026-12-18: 채널 합산 말고 이지어드민 재고로)
+    const ph = p.phys && p.phys[s];
+    const listed = vs.some(v=>v.listed) || !!(ph && ph.ezadmin > 0);
+    const stock = (listed && ph) ? Math.max(ph.ezadmin, 0) : null;
     return {daily, stock, listed, rsv:false};
   }
   function avg(daily, n){ const arr = daily.slice(0, completeN); const k = Math.min(n, arr.length); if(!k) return 0; let t=0; for(let i=arr.length-k;i<arr.length;i++) t+=arr[i]; return t/k; }
